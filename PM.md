@@ -179,16 +179,16 @@ Event settings (open/closed, deadlines, ticket links) are not env vars: they liv
 | 3 | Domains and redirects | Done 2026-11-10. Builder's Space, guides and crew ported to gdgsydney.com; content pages deleted here 2026-11-13 |
 | 4a | `events` collection, settings out of env vars | Done and migrated |
 | 4b | `eventId` on everything event-shaped; DevFest edition picker | Done and migrated |
-| 4c | Speakers split into people and talks | Done and migrated. Cleanup pass written 2026-11-13 (see below) |
-| 4d | Volunteer profiles, invites, volunteer pool, general-event volunteers | Done and migrated (49 profiles, 52 signups). Cleanup pass written 2026-11-13 (see below) |
+| 4c | Speakers split into people and talks | Done, migrated and cleaned up |
+| 4d | Volunteer profiles, invites, volunteer pool, general-event volunteers | Done, migrated and cleaned up |
 | 4e | Copy reads from the event | Done |
 | 4f | Meetup talks accepted into general events | Done. First general event: `devfest-extended-android-for-the-agentic-era` (1 Dec 2026), with three talks added by script on 2026-11-14 (Jonathon Reid, Katie Barnett, Kartik Arora). Accept from `/admin/meetups` not yet exercised |
 | 4g | Starter guides into Firestore | **Not started** |
 | 5 | Meetups through the pipeline | Intake, review, acceptance and confirmation done (via 4f). Rejection emails, tickets, invites and thank-yous for meetups not done |
-| 6 | Speaker portal | Built 2026-11-14, checked in production the same day (see below). Not yet linked from anywhere |
+| 6 | Speaker portal | Built 2026-11-14, checked in production the same day (see below). Linked from the speaker emails and gdgsydney.com/speak |
 
 ### Remaining stage 4 work
-- **4c and 4d cleanup passes (written 2026-11-13):** `scripts/cleanup-speaker-fields.mjs` removes the talk fields, `submissionId`, `promotedAt`, `eventId`, `coSpeakerOf` and the per-speaker sends from all 23 `speakers` documents, and `speakerIds` from all 28 slots. `scripts/cleanup-volunteer-fields.mjs` removes the person fields from all 52 signups; it refuses if a signup has no profile or holds a value its profile lacks (placeholders like "N/A" don't count). Both dry runs pass against production. The code no longer falls back to a signup's own copy: `loadVolunteerRecord` returns null without a profile, and the crew editor writes only to the profile. `firestore.rules` drops the `speakers` and `schedule` blocks (until now `speakers`, emails included, was **publicly readable**) and the public create on `volunteers`. Old code works with the cleaned data and new code with the old data, so the scripts, the push and the rules deploy (`firebase deploy --only firestore:rules`) can happen in any order.
+- **4c and 4d cleanup passes: done** (checked 2026-11-28). `scripts/cleanup-speaker-fields.mjs` and `scripts/cleanup-volunteer-fields.mjs` have run: their dry runs find nothing left to remove (25 speakers, 28 slots, 53 signups). The deployed Firestore rules (released 2026-11-13) match `firestore.rules`, so `speakers` and `schedule` are no longer publicly readable and `volunteers` has no public create. The code reads only the cleaned shape: `loadVolunteerRecord` returns null without a profile, and the crew editor writes only to the profile. Keep both scripts: rerunning them is a cheap check that nothing has written the old fields back.
 - **Known limit:** the public projection is one entry per talk, so a person with two talks at one event gets a second slug (`-2`).
 - **Known data quirk, left as is (decided 2026-11-14):** Yuting Mao is stored under Qasim Tariq's email, so signing in to the portal with that address shows and can edit both profiles.
 - **4g:** `starterGuides` collection (today `gdg-sydney/src/data/starterGuides.ts`, 33 guides, logos already in Storage under `guide-logos/`), an editor under the admin, `/api/public/starter-guides`, and the stage 1 rebuild trigger (a `repository_dispatch` on `gdg-sydney`) firing on save. Build the trigger once here and reuse it for speakers, schedule and sponsors.
@@ -228,4 +228,4 @@ At `/speaker`, its own area outside `/admin`. Decided 2026-11-14:
 2. **Security leftovers:** rotate the reCAPTCHA key's secret (it once sat in `.env.local` under the site key's name), and decide whether to switch App Check on in production.
 3. **Verify before relying on them** (never exercised with a real send, since every recipient was real): a volunteer invite and `/volunteer/join` submission, and the meetup acceptance flow. Use the Android event (or a test general event), and send one of each to an organiser inbox.
 4. **Dropdowns** (`src/components/Select.tsx`, 2026-11-19, replacing every native `<select>`): checked by mouse and keyboard in the admin, the portal and `/feedback`, but not yet with VoiceOver, nor the DevFest picker (shows only with two DevFests) or Proposing as (needs an address with two profiles).
-5. If not yet done: run the two cleanup scripts and deploy the rules (see Remaining stage 4 work). Then 4g.
+5. **4g, starter guides into Firestore** (issue #24).
