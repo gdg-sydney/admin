@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { formattingPrompt } from '@/lib/formattingPrompt';
+import { FORMATTING_RULES, formattingPrompt } from '@/lib/formattingPrompt';
 
 // The row under a text box that MarkdownText renders:
 //   "Formatting": a tooltip with the formatting MarkdownText understands. It shows on hover
@@ -10,7 +10,7 @@ import { formattingPrompt } from '@/lib/formattingPrompt';
 //     screen readers hear the guide on the box without opening it.
 //   "Copy a prompt…": copies a prompt asking the speaker's own AI tool to put the box's text
 //     into that formatting.
-// The prompt is in src/lib/formattingPrompt.ts. The speak page on gdgsydney.com
+// The rules and the prompt are in src/lib/formattingPrompt.ts. The speak page on gdgsydney.com
 // (src/components/FormattingHelp.astro there) has the same tooltip, so keep the two worded alike.
 
 const IDLE = 'Copy a prompt to format this with your AI tool';
@@ -101,10 +101,9 @@ export default function FormattingHelp({
         >
           <p className="font-bold text-white/90 mb-1.5">Formatting you can use</p>
           <ul className="space-y-1">
-            <li><code className={code}>## Heading</code> at the start of a line for a heading</li>
-            <li><code className={code}>- item</code> at the start of a line for a bullet point</li>
-            <li><code className={code}>**words**</code> for <strong className="font-bold text-white/90">bold</strong></li>
-            <li><code className={code}>[text](https://…)</code> for a link</li>
+            {FORMATTING_RULES.map(({ example, lineStart, makes }) => (
+              <li key={example}><code className={code}>{example}</code> {lineStart ? 'at the start of a line ' : ''}for {makes}</li>
+            ))}
           </ul>
         </div>
       </div>
