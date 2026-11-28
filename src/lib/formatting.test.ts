@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseMarkdownText, type Inline } from './markdownText.ts';
-import { formattingPrompt } from './formattingPrompt.ts';
+import { FORMATTING_RULES, formattingPrompt } from './formattingPrompt.ts';
 
 const text = (value: string): Inline => ({ kind: 'text', text: value });
 const line = (value: string): Inline[] => [text(value)];
@@ -113,8 +113,8 @@ test('formattingPrompt names the box and includes its trimmed text', () => {
     'Reformat my talk abstract for a talk proposal form. The form supports only this formatting:\n' +
       '- A line starting with "## " is a heading\n' +
       '- A line starting with "- " is a bullet point\n' +
-      '- **Two asterisks** around words make them bold\n' +
-      '- [text](https://example.com) is a link\n\n' +
+      '- "**words**" is bold text\n' +
+      '- "[text](https://…)" is a link\n\n' +
       'Keep my wording and meaning, and fix only the formatting. Use bullets where I list things, ' +
       'and headings only to split a longer text into parts. ' +
       'Do not add tables, emoji or any other Markdown. ' +
@@ -125,4 +125,12 @@ test('formattingPrompt names the box and includes its trimmed text', () => {
 
 test('formattingPrompt leaves a placeholder for an empty box', () => {
   assert.ok(formattingPrompt('bio', ' \n').endsWith('My bio:\n[paste it here]'));
+});
+
+test('each formatting rule\'s example parses as what it says it makes', () => {
+  const kinds = FORMATTING_RULES.map(({ example }) => {
+    const [block] = parseMarkdownText(example.replace('…', 'example.com'));
+    return block.kind === 'paragraph' ? block.lines[0][0].kind : block.kind;
+  });
+  assert.deepEqual(kinds, ['heading', 'bullets', 'bold', 'link']);
 });
