@@ -8,8 +8,11 @@
 
 export const MEETUP_TIME_ZONE = 'Australia/Sydney';
 
-// How many months ahead the form offers, starting with next month.
-export const MEETUP_MONTHS_OFFERED = 12;
+// The months the form offers for the current call: February to June 2027 (decided 2026-12-01:
+// no January meetup, and the call covers the first half of the year). Months already past are
+// dropped as the call runs. Mirrored in gdg-sydney's src/pages/speak.astro: change both.
+export const MEETUP_CALL_FIRST_MONTH = '2027-02';
+export const MEETUP_CALL_LAST_MONTH = '2027-06';
 
 // More than this is junk: a year of months plus any kept from an earlier edit.
 const MAX_STORED_MONTHS = 24;
@@ -39,10 +42,18 @@ export function addMonths(month: string, count: number): string {
   return `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, '0')}`;
 }
 
-// The months the form offers: next month onwards, since this month's meetup is already planned.
-export function upcomingMeetupMonths(now: Date = new Date(), count: number = MEETUP_MONTHS_OFFERED): string[] {
-  const thisMonth = meetupMonthOf(now);
-  return Array.from({ length: count }, (_, index) => addMonths(thisMonth, index + 1));
+// The months the form offers: the call's months from next month on, since this month's meetup
+// is already planned. Empty once the call's last month has started, and the question is then
+// left off the forms until the next call's months are set above.
+export function upcomingMeetupMonths(
+  now: Date = new Date(),
+  firstMonth: string = MEETUP_CALL_FIRST_MONTH,
+  lastMonth: string = MEETUP_CALL_LAST_MONTH
+): string[] {
+  const nextMonth = addMonths(meetupMonthOf(now), 1);
+  const months: string[] = [];
+  for (let month = nextMonth > firstMonth ? nextMonth : firstMonth; month <= lastMonth; month = addMonths(month, 1)) months.push(month);
+  return months;
 }
 
 const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];

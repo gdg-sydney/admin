@@ -1,8 +1,9 @@
 'use client';
 
 // "Which months could you present in?" on a meetup proposal: the speaker portal's form and the
-// admin's Edit on /admin/meetups. Offers the next twelve months, plus any already chosen that
-// fall outside them, so an edit never quietly drops a month. "Any month" and a list of months
+// admin's Edit on /admin/meetups. Offers the current call's months (upcomingMeetupMonths), plus
+// any already chosen that fall outside them, so an edit never quietly drops a month. Shows
+// nothing once the call's months have passed and none were chosen. "Any month" and a list of months
 // exclude each other: ticking one clears the other. See src/lib/meetupMonths.ts.
 
 import { useState } from 'react';
@@ -41,6 +42,7 @@ export default function MeetupMonthPicker({ id, value, onChange, tone = 'portal'
   const [offeredMonths] = useState(() => upcomingMeetupMonths());
   const months = [...new Set([...offeredMonths, ...value.availableMonths])].sort();
   const styles = TONES[tone];
+  if (!months.length && !value.availableAnyMonth) return null;
 
   function toggleMonth(month: string) {
     const isChosen = value.availableMonths.includes(month);

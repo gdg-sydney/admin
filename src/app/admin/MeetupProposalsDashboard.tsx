@@ -516,7 +516,9 @@ export default function MeetupProposalsDashboard({ proposals, events, eventNames
   const [formatFilter, setFormatFilter] = useState<FilterFormat>('all');
   // '' for every proposal; a month shows those who said that month or any month.
   const [monthFilter, setMonthFilter] = useState('');
-  const [offeredMonths] = useState(() => upcomingMeetupMonths());
+  const [callMonths] = useState(() => upcomingMeetupMonths());
+  // The call's months plus any a proposal names, so past answers stay filterable.
+  const filterMonths = [...new Set([...callMonths, ...proposals.flatMap((proposal) => proposal.availableMonths)])].sort();
   const [search, setSearch] = useState('');
   const [statusMenuOpen, setStatusMenuOpen] = useState(false);
   const statusMenuRef = useRef<HTMLDivElement>(null);
@@ -593,7 +595,7 @@ export default function MeetupProposalsDashboard({ proposals, events, eventNames
               className="inline-flex items-center gap-2 h-10 text-sm px-4 rounded-full transition-colors font-bold bg-white/[0.06] text-white/70 hover:bg-white/[0.1] hover:text-white"
               options={[
                 { value: '', label: 'All months' },
-                ...offeredMonths.map((month) => ({ value: month, label: `Can present in ${formatMeetupMonth(month)}` })),
+                ...filterMonths.map((month) => ({ value: month, label: `Can present in ${formatMeetupMonth(month)}` })),
               ]}
             />
 

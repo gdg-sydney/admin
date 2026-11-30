@@ -21,11 +21,12 @@ test('adding months carries over the year', () => {
   assert.equal(addMonths('2027-01', 23), '2028-12');
 });
 
-test('the form offers the next twelve months, starting next month', () => {
-  const months = upcomingMeetupMonths(new Date('2026-12-01T00:00:00Z'));
-  assert.equal(months.length, 12);
-  assert.equal(months[0], '2027-01');
-  assert.equal(months[11], '2027-12');
+test("the form offers the call's months, from next month on", () => {
+  assert.deepEqual(upcomingMeetupMonths(new Date('2026-12-01T00:00:00Z'), '2027-02', '2027-06'), ['2027-02', '2027-03', '2027-04', '2027-05', '2027-06']);
+  // Mid-March in Sydney: March's meetup is planned, so April on.
+  assert.deepEqual(upcomingMeetupMonths(new Date('2027-03-15T00:00:00Z'), '2027-02', '2027-06'), ['2027-04', '2027-05', '2027-06']);
+  // Once June has started there is nothing left to offer.
+  assert.deepEqual(upcomingMeetupMonths(new Date('2027-06-02T00:00:00Z'), '2027-02', '2027-06'), []);
 });
 
 test('parsing sorts, dedupes and lets "any month" win', () => {
