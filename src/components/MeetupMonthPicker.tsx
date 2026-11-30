@@ -17,11 +17,13 @@ interface Props {
 
 const TONES = {
   portal: {
+    question: 'Which months could you present in?',
     legend: 'block text-sm font-bold text-white/85 mb-1.5',
     hint: 'mb-3 text-xs text-white/60',
     chip: 'h-10 px-3 text-sm',
   },
   admin: {
+    question: 'Months they could present in',
     legend: 'block text-xs font-bold text-white/60 mb-1',
     hint: 'mb-2 text-xs text-white/60',
     chip: 'h-8 px-2.5 text-xs',
@@ -46,16 +48,20 @@ export default function MeetupMonthPicker({ id, value, onChange, tone = 'portal'
     onChange({ availableMonths, availableAnyMonth: false });
   }
 
-  const chipBase = `inline-flex items-center justify-center rounded-full border font-bold cursor-pointer transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-google-blue ${styles.chip}`;
+  // `relative` keeps each sr-only checkbox inside its chip: without it the inputs are placed
+  // against the nearest positioned ancestor and stretch the admin modal's scroll area.
+  const chipBase = `relative inline-flex items-center justify-center rounded-full border font-bold cursor-pointer transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-google-blue ${styles.chip}`;
 
   return (
     <fieldset id={id} aria-describedby={`${id}-hint`}>
       <legend className={styles.legend}>
-        Which months could you present in?
+        {styles.question}
         <span className="font-normal text-white/50"> (optional)</span>
       </legend>
       <p id={`${id}-hint`} className={styles.hint}>
-        We plan to meet on the first Wednesday evening of each month. Dates aren&apos;t set yet, so pick every month that could work.
+        {tone === 'admin'
+          ? 'What the speaker told us. Meetups are planned for the first Wednesday of each month.'
+          : "We plan to meet on the first Wednesday evening of each month. Dates aren't set yet, so pick every month that could work."}
       </p>
       <div className="flex flex-wrap gap-2">
         <label className={`${chipBase} ${chipClass(value.availableAnyMonth)}`}>
