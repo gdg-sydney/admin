@@ -80,6 +80,7 @@ const SOURCE_LABELS: Record<string, string> = {
   'speaker-portal': 'Speaker portal',
   organiser: 'Added by an organiser',
   api: 'Agent or API',
+  webmcp: 'Agent in the browser (WebMCP)',
 };
 
 function text(value: unknown): string {
