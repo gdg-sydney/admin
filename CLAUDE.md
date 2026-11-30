@@ -30,8 +30,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Git
 
-- **Never commit directly.** The user handles all git commits.
-- **Prompt to commit** at logical checkpoints — after a milestone is complete, after a significant feature is done, or before starting a risky change.
+- **Commit as you work**, in small logical commits, without waiting to be asked. Work on a branch, never on `main`: pushing `main` deploys, and changes reach it through pull requests.
+- **Match the history's style:** check `git log` first. Messages are one line, sentence case, saying what the change does in plain words.
+- **No AI attribution:** no Co-Authored-By or similar lines in commits or PRs.
+- **Don't push unless asked.** When a change is done, list what changed and the commits made.
 
 ## Session Startup
 
