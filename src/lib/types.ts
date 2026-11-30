@@ -293,8 +293,9 @@ export interface MeetupProposal {
   // Set when the speaker last edited the proposal from the speaker portal; null if never.
   editedAt: string | null;
   // Where it came from: a MeetupProposalSource (src/lib/proposalFiling.ts). `api` means it was
-  // sent from outside a browser, usually by an AI agent following gdgsydney.com/llms.txt, and is
-  // labelled on /admin/meetups. Older proposals without one came from gdgsydney.com/speak.
+  // sent from outside a browser, usually by an AI agent following gdgsydney.com/speak.md, and
+  // `webmcp` that an agent sent it through the /speak page's WebMCP tool. Both are labelled on
+  // /admin/meetups. Older proposals without one came from gdgsydney.com/speak.
   source: string;
 }
 

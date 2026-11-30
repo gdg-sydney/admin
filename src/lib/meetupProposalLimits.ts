@@ -3,7 +3,7 @@ import { Timestamp } from 'firebase-admin/firestore';
 import { adminDb } from '@/lib/firebase-admin';
 
 // Rate limits for /api/submit-meetup-proposal, the public endpoint behind gdgsydney.com/speak.
-// It is documented for AI agents in gdgsydney.com/llms.txt, and every proposal emails a
+// It is documented for AI agents in gdgsydney.com/speak.md, and every proposal emails a
 // confirmation to the address it gives, so without a limit it could be used to flood someone's
 // inbox or the organisers' queue. Two limits, checked together in one transaction:
 //

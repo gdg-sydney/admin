@@ -1,7 +1,7 @@
 // The formatting the proposal text boxes accept, written once. Everything that tells people or
 // agents about it builds from FORMATTING_RULES: the "Formatting" tooltip under each box, the
 // prompt behind "Copy a prompt to format this with your AI tool", and, on gdgsydney.com, the
-// /speak page's WebMCP tool description and /llms.txt. markdownText.ts parses more than this
+// /speak page's WebMCP tool description and /speak.md. markdownText.ts parses more than this
 // (numbered lists, italics, code), but these are the parts we promise.
 //
 // This file is identical in the gdg-sydney repo (the speak page) and the devfest-sydney repo

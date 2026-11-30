@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // Documented for AI agents (gdgsydney.com/llms.txt), so limited per address and site-wide;
+  // Documented for AI agents (gdgsydney.com/speak.md), so limited per address and site-wide;
   // see src/lib/meetupProposalLimits.ts.
   let allowance: MeetupProposalAllowance;
   try {
@@ -78,8 +78,11 @@ export async function POST(request: NextRequest) {
   try {
     // The bcc on the confirmation is how organisers hear about new proposals. A request
     // with no Origin came from outside a browser (an agent or script using the documented
-    // API), so it is filed under its own source for organisers to tell apart.
-    await fileMeetupProposal(proposal, origin ? 'gdgsydney.com/speak' : 'api');
+    // API), and one marked via: 'webmcp' came from the /speak page's WebMCP tool, so both
+    // are filed under their own source for organisers to tell apart. Both are hints, not
+    // proof: an agent driving the form like a person looks like the form.
+    const source = !origin ? 'api' : body.via === 'webmcp' ? 'webmcp' : 'gdgsydney.com/speak';
+    await fileMeetupProposal(proposal, source);
   } catch (err) {
     console.error('Firestore write failed for meetup proposal:', proposal.email, err);
     return NextResponse.json(
