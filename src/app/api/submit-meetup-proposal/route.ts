@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // Documented for AI agents (gdgsydney.com/llms.txt), so limited per address and site-wide;
+  // Documented for AI agents (gdgsydney.com/speak.md), so limited per address and site-wide;
   // see src/lib/meetupProposalLimits.ts.
   let allowance: MeetupProposalAllowance;
   try {

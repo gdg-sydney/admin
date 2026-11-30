@@ -34,9 +34,9 @@ It started as the DevFest Sydney 2026 website. Since the event, the public pages
 
 The Speak page on gdgsydney.com posts to `/api/submit-meetup-proposal`, which validates the proposal, saves it to `meetupProposals` and emails the speaker a confirmation, bcc'd to hello@gdgsydney.com. Organisers review it at `/admin/meetups`.
 
-It's also the one endpoint documented for AI agents, in [gdgsydney.com/llms.txt](https://gdgsydney.com/llms.txt), so an agent can propose a talk for the person it's working with. Because of that:
+It's also the one endpoint documented for AI agents, in [gdgsydney.com/speak.md](https://gdgsydney.com/speak.md) (linked from [llms.txt](https://gdgsydney.com/llms.txt)), so an agent can propose a talk for the person it's working with. Because of that:
 
-- **It's rate limited** (`src/lib/meetupProposalLimits.ts`): 3 proposals per email address a day and 20 site-wide an hour, answered with `429` and `Retry-After`. If you change the numbers, change them in `llms.txt` in the `gdg-sydney` repo too.
+- **It's rate limited** (`src/lib/meetupProposalLimits.ts`): 3 proposals per email address a day and 20 site-wide an hour, answered with `429` and `Retry-After`. If you change the numbers, change them in `src/lib/proposalInstructions.ts` in the `gdg-sydney` repo too.
 - **Agent proposals are labelled.** A request with no `Origin` header (from outside a browser) is filed with `source: 'api'`, and one the gdgsydney.com/speak WebMCP tool sends (marked `via: 'webmcp'`) with `source: 'webmcp'`. Either card on `/admin/meetups` shows a "Sent by an agent" chip. An agent filling in the form like a person isn't caught.
 - **The honeypot still applies.** A filled-in `companyWebsite` field is accepted and silently dropped.
 
