@@ -3,6 +3,7 @@ import { adminDb } from '@/lib/firebase-admin';
 import { toGdgEvent } from '@/lib/events';
 import { normaliseProfileUrl } from '@/lib/speakers';
 import { confirmUrl } from '@/lib/speakerConfirm';
+import { readMeetupAvailability } from '@/lib/meetupMonths';
 import {
   DEVFEST_EDITABLE_FIELDS,
   MEETUP_EDITABLE_FIELDS,
@@ -116,7 +117,11 @@ function toEditableProposal(
     }
     return { kind, name, isAccepted, fields };
   }
-  const fields = Object.fromEntries(MEETUP_EDITABLE_FIELDS.map((key) => [key, text(proposal[key])])) as MeetupEditableFields;
+  const textFields = MEETUP_EDITABLE_FIELDS.filter((key) => key !== 'availableMonths' && key !== 'availableAnyMonth');
+  const fields = {
+    ...Object.fromEntries(textFields.map((key) => [key, text(proposal[key])])),
+    ...readMeetupAvailability(proposal),
+  } as MeetupEditableFields;
   return { kind, name, isAccepted: proposal.status === 'accepted', fields };
 }
 
