@@ -69,7 +69,7 @@ export default function MeetupMonthPicker({ id, value, onChange, tone = 'portal'
             type="checkbox"
             className="sr-only"
             checked={value.availableAnyMonth}
-            aria-label="I could present in any month"
+            aria-label={tone === 'admin' ? 'They could present in any month' : 'I could present in any month'}
             onChange={(event) => onChange({ availableMonths: [], availableAnyMonth: event.target.checked })}
           />
           Any month
@@ -82,7 +82,7 @@ export default function MeetupMonthPicker({ id, value, onChange, tone = 'portal'
                 type="checkbox"
                 className="sr-only"
                 checked={isChosen}
-                aria-label={`I could present in ${formatMeetupMonth(month)}`}
+                aria-label={`${tone === 'admin' ? 'They' : 'I'} could present in ${formatMeetupMonth(month)}`}
                 onChange={() => toggleMonth(month)}
               />
               {formatMeetupMonth(month, 'short')}
