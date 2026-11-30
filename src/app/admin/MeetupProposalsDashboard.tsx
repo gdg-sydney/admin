@@ -24,6 +24,8 @@ import ConfirmAction from './ConfirmAction';
 import DecisionButtons from './DecisionButtons';
 import { ExpandButton, MoreIcon, RAIL_CLASSES, RAIL_ICON_CLASSES, RAIL_PILL_CLASSES, RAIL_TEXT_BUTTON_CLASSES } from './RailButtons';
 import FilterChipRow from './FilterChipRow';
+import Select from '@/components/Select';
+import { canPresentIn, describeMeetupAvailability, formatMeetupMonth, upcomingMeetupMonths } from '@/lib/meetupMonths';
 import { StatusLabel } from './Chips';
 import { decisionStatus } from './recordStatus';
 
@@ -224,6 +226,19 @@ function MeetupProposalRow({ proposal, events, eventNames, onError }: MeetupProp
             {isAccepted && (
               <span className="inline-flex items-center text-xs leading-none px-2.5 py-1 rounded-full border font-bold bg-google-green/15 text-google-green-light border-google-green/25">
                 {eventNames[proposal.eventId] ?? 'Event removed'}
+              </span>
+            )}
+            {!isAccepted && (proposal.availableAnyMonth || proposal.availableMonths.length > 0) && (
+              <span
+                title="Months they said they could present in"
+                className="inline-flex items-center gap-1.5 text-xs leading-none px-2.5 py-1 rounded-full border border-white/10 bg-white/[0.06] text-white/70 font-bold"
+              >
+                <svg className="w-3 h-3 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
+                  <rect x="2" y="3" width="12" height="11" rx="1.5" />
+                  <path strokeLinecap="round" d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3" />
+                </svg>
+                <span className="sr-only">Could present in: </span>
+                {describeMeetupAvailability(proposal)}
               </span>
             )}
             {(proposal.source === 'api' || proposal.source === 'webmcp') && (
@@ -499,6 +514,9 @@ export default function MeetupProposalsDashboard({ proposals, events, eventNames
   const mobileBarHidden = useMobileBarHidden();
   const [statusFilter, setStatusFilter] = useState<FilterStatus>(initialStatus ?? 'all');
   const [formatFilter, setFormatFilter] = useState<FilterFormat>('all');
+  // '' for every proposal; a month shows those who said that month or any month.
+  const [monthFilter, setMonthFilter] = useState('');
+  const [offeredMonths] = useState(() => upcomingMeetupMonths());
   const [search, setSearch] = useState('');
   const [statusMenuOpen, setStatusMenuOpen] = useState(false);
   const statusMenuRef = useRef<HTMLDivElement>(null);
@@ -507,16 +525,20 @@ export default function MeetupProposalsDashboard({ proposals, events, eventNames
   useDismissable(statusMenuOpen, statusMenuRef, closeStatusMenu);
   const dismissAlert = useCallback(() => setAlertMessage(null), []);
 
+  const totalCount = proposals.length;
+  const pendingCount = proposals.filter((proposal) => proposal.status === 'pending').length;
+  // The status menu counts within the chosen month, so its numbers are what choosing one shows.
+  const withinMonth = proposals.filter((proposal) => !monthFilter || canPresentIn(proposal, monthFilter));
   const counts: Record<FilterStatus, number> = {
-    all: proposals.length,
-    pending: proposals.filter((proposal) => proposal.status === 'pending').length,
-    accepted: proposals.filter((proposal) => proposal.status === 'accepted').length,
-    rejected: proposals.filter((proposal) => proposal.status === 'rejected').length,
-    archived: proposals.filter((proposal) => proposal.status === 'archived').length,
+    all: withinMonth.length,
+    pending: withinMonth.filter((proposal) => proposal.status === 'pending').length,
+    accepted: withinMonth.filter((proposal) => proposal.status === 'accepted').length,
+    rejected: withinMonth.filter((proposal) => proposal.status === 'rejected').length,
+    archived: withinMonth.filter((proposal) => proposal.status === 'archived').length,
   };
 
   const query = search.trim().toLowerCase();
-  const withinStatus = proposals.filter((proposal) => statusFilter === 'all' || proposal.status === statusFilter);
+  const withinStatus = withinMonth.filter((proposal) => statusFilter === 'all' || proposal.status === statusFilter);
   const visibleProposals = withinStatus
     .filter((proposal) => formatFilter === 'all' || proposal.format === formatFilter)
     .filter(
@@ -544,7 +566,7 @@ export default function MeetupProposalsDashboard({ proposals, events, eventNames
           <div className="min-w-0">
             <h1 className="text-xl font-bold text-off-white tracking-[-0.01em]">Meetup talks</h1>
             <p className="mt-0.5 text-sm text-white/55">
-              {counts.all} total &middot; {counts.pending} pending review &middot; from gdgsydney.com/speak
+              {totalCount} total &middot; {pendingCount} pending review &middot; from gdgsydney.com/speak
             </p>
           </div>
 
@@ -563,6 +585,17 @@ export default function MeetupProposalsDashboard({ proposals, events, eventNames
                 className="w-full h-10 rounded-full bg-white/[0.06] border border-white/35 pl-9 pr-4 text-sm text-white placeholder:text-white/50 focus:outline-none focus:border-google-blue focus:ring-2 focus:ring-google-blue/40"
               />
             </div>
+
+            <Select<string>
+              value={monthFilter}
+              onChange={setMonthFilter}
+              aria-label="Show only proposals from speakers who could present in a given month"
+              className="inline-flex items-center gap-2 h-10 text-sm px-4 rounded-full transition-colors font-bold bg-white/[0.06] text-white/70 hover:bg-white/[0.1] hover:text-white"
+              options={[
+                { value: '', label: 'All months' },
+                ...offeredMonths.map((month) => ({ value: month, label: `Can present in ${formatMeetupMonth(month)}` })),
+              ]}
+            />
 
             <div className="relative shrink-0" ref={statusMenuRef}>
               <button

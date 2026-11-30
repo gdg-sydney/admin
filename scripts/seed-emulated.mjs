@@ -218,8 +218,15 @@ async function main() {
   set(`schedule/${DEVFEST_CURRENT}-lunch`, { eventId: DEVFEST_CURRENT, kind: 'break', title: 'Lunch', talkIds: [], startTime: fixed('2027-10-10T02:00:00Z'), durationMinutes: 60, room: 'all', isTentative: false });
 
   // Meetup proposals.
-  set('meetupProposals/meetup-pending', meetupProposal({ name: 'Tess Meetup', email: 'tess.meetup@example.com', talkTitle: 'Evaluating agents with real users', submittedAt: at(-4) }));
-  set('meetupProposals/meetup-agent', meetupProposal({ name: 'Uma Viaagent', email: 'uma.viaagent@example.com', talkTitle: 'What my coding agent taught me about tests', source: 'api', submittedAt: at(-1) }));
+  // Months they could present in: two of the next few, and one who said any month.
+  const monthFromNow = (count) => {
+    const date = new Date();
+    date.setUTCDate(15);
+    date.setUTCMonth(date.getUTCMonth() + count);
+    return date.toISOString().slice(0, 7);
+  };
+  set('meetupProposals/meetup-pending', meetupProposal({ name: 'Tess Meetup', email: 'tess.meetup@example.com', talkTitle: 'Evaluating agents with real users', availableMonths: [monthFromNow(2), monthFromNow(3)], submittedAt: at(-4) }));
+  set('meetupProposals/meetup-agent', meetupProposal({ name: 'Uma Viaagent', email: 'uma.viaagent@example.com', talkTitle: 'What my coding agent taught me about tests', source: 'api', availableAnyMonth: true, submittedAt: at(-1) }));
   set('meetupProposals/meetup-accepted', meetupProposal({ name: 'Vic Accepted', email: 'vic.accepted@example.com', talkTitle: 'On-device Gemini Nano in an Android app', status: 'accepted', eventId: MEETUP, acceptanceEmailSentAt: at(-2), acceptanceEmailFirstSentAt: at(-2), acceptanceEmailSentBy: ADMIN_EMAIL, confirmByDate: at(4) }));
   set('speakers/person-meetup-accepted', { name: 'Vic Accepted', email: 'vic.accepted@example.com', emailNormalised: 'vic.accepted@example.com', linkedinUrl: '', githubUrl: '', websiteUrl: '', bio: BIO, tagline: 'Android engineer', photoUrl: '', previousSlugs: [], createdAt: at(-3) });
   set('talks/meetup-accepted', { eventId: MEETUP, talkTitle: 'On-device Gemini Nano in an Android app', abstract: ABSTRACT, format: 'standard', track: 'developer', experienceLevel: 'intermediate', speakerIds: ['person-meetup-accepted'], meetupProposalId: 'meetup-accepted', promotedAt: at(-3), speakerState: { 'person-meetup-accepted': presenterState() } });
