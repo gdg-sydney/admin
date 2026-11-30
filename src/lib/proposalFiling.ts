@@ -6,6 +6,7 @@ import { portalSignInUrl } from '@/lib/portalAuth';
 import { hasEventEnded, loadEvent } from '@/lib/events';
 import { normaliseProfileUrl } from '@/lib/speakers';
 import { MEETUP_FORMATS, MEETUP_FORMAT_LABELS, MEETUP_PROPOSAL_LIMITS } from '@/lib/meetupProposalLabels';
+import { describeMeetupAvailability, parseMeetupAvailability, readMeetupAvailability } from '@/lib/meetupMonths';
 import type { MeetupFormat, MeetupProposal, TalkFormat } from '@/lib/types';
 
 // Filing a talk proposal, shared by the form endpoints (/api/submit-proposal for a DevFest
@@ -313,6 +314,7 @@ export function validateMeetupProposal(raw: unknown): MeetupProposalFields {
     bio: requiredText(body, 'bio', 'Speaker bio'),
     speakingExperience: optionalText(body, 'speakingExperience', 'Speaking experience'),
     notes: optionalText(body, 'notes', 'Anything else'),
+    ...parseMeetupAvailability(body),
   };
 }
 
@@ -342,6 +344,11 @@ function buildMeetupConfirmationEmail(proposal: MeetupProposalFields): string {
                   <td style="padding:24px;">
                     <p style="margin:0 0 6px;${font}font-size:13px;color:#9aa0a6;">${escapeHtml(MEETUP_FORMAT_LABELS[proposal.format])}</p>
                     <p style="margin:0;${font}font-size:20px;font-weight:700;color:#f0f0f0;">${escapeHtml(proposal.talkTitle)}</p>
+                    ${
+                      proposal.availableAnyMonth || proposal.availableMonths.length
+                        ? `<p style="margin:12px 0 0;${font}font-size:14px;color:#d6d6d4;">Months you could present: ${escapeHtml(describeMeetupAvailability(proposal))}</p>`
+                        : ''
+                    }
                   </td>
                 </tr>
               </table>
@@ -446,6 +453,8 @@ export const MEETUP_EDITABLE_FIELDS = [
   'profileUrl',
   'speakingExperience',
   'notes',
+  'availableMonths',
+  'availableAnyMonth',
 ] as const satisfies readonly (keyof MeetupProposalFields)[];
 
 export type ProposalEditOutcome =
@@ -513,7 +522,13 @@ export async function editMeetupProposal(
   } catch (error) {
     return { outcome: 'invalid', message: error instanceof Error ? error.message : 'Please check the proposal and try again.' };
   }
-  if (!Object.entries(changes).some(([key, value]) => (stored![key] ?? '') !== value)) return { outcome: 'unchanged' };
+  const storedAvailability = readMeetupAvailability(stored);
+  const isChanged = Object.entries(changes).some(([key, value]) =>
+    key === 'availableMonths' ? storedAvailability.availableMonths.join() !== (value as string[]).join()
+    : key === 'availableAnyMonth' ? storedAvailability.availableAnyMonth !== value
+    : (stored![key] ?? '') !== value
+  );
+  if (!isChanged) return { outcome: 'unchanged' };
 
   try {
     await adminDb.runTransaction(async (transaction) => {

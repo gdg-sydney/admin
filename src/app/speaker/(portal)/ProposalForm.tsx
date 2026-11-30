@@ -12,6 +12,8 @@ import { findSavedTalkError, type SavedTalkFields } from '@/lib/portalLabels';
 import type { MeetupFormat } from '@/lib/types';
 import { saveTalkForLater, submitPortalProposal, updatePortalProposal } from './actions';
 import Select from '@/components/Select';
+import MeetupMonthPicker from '@/components/MeetupMonthPicker';
+import type { MeetupAvailability } from '@/lib/meetupMonths';
 
 type ProposalKind = 'meetup' | 'devfest';
 type DevfestTrack = 'developer' | 'builder' | 'workshop';
@@ -218,6 +220,10 @@ export default function ProposalForm({ profiles, openDevfest, savedTalks, initia
   const [profileUrl, setProfileUrl] = useState(editingMeetup ? editingMeetup.profileUrl : firstProfile?.linkedinUrl || firstProfile?.websiteUrl || '');
   const [speakingExperience, setSpeakingExperience] = useState(editingMeetup?.speakingExperience ?? '');
   const [notes, setNotes] = useState(editingMeetup?.notes ?? '');
+  const [availability, setAvailability] = useState<MeetupAvailability>({
+    availableMonths: editingMeetup?.availableMonths ?? [],
+    availableAnyMonth: editingMeetup?.availableAnyMonth ?? false,
+  });
 
   // DevFest.
   const [track, setTrack] = useState<DevfestTrack | ''>(knownChoice(DEVFEST_TRACKS, editingDevfest?.track));
@@ -350,7 +356,7 @@ export default function ProposalForm({ profiles, openDevfest, savedTalks, initia
     }
     const fields: Record<string, unknown> =
       kind === 'meetup'
-        ? { talkTitle, format: meetupFormat, abstract, audience, bio, profileUrl, speakingExperience, notes }
+        ? { talkTitle, format: meetupFormat, abstract, audience, bio, profileUrl, speakingExperience, notes, ...availability }
         : {
             talkTitle,
             abstract,
@@ -556,7 +562,9 @@ export default function ProposalForm({ profiles, openDevfest, savedTalks, initia
         {isAcceptedDevfestTalk ? null : kind === 'meetup' ? (
           <FormSection id="proposal-extra-heading" title="Anything else" note="Optional.">
             <TextField id="proposal-experience" label="Speaking experience" value={speakingExperience} onChange={setSpeakingExperience} rows={3} maxLength={MEETUP_PROPOSAL_LIMITS.speakingExperience} hint="Links to past talks are welcome. First-timers too." formatLabel="speaking experience" />
-            <TextField id="proposal-notes" label="Notes for the organisers" value={notes} onChange={setNotes} rows={3} maxLength={MEETUP_PROPOSAL_LIMITS.notes} hint="Dates that suit you, equipment you need, anything we should know." formatLabel="notes" />
+            {/* Once accepted the talk is on a meetup, so when it could have gone no longer matters. */}
+            {!isAcceptedMeetupTalk && <MeetupMonthPicker id="proposal-months" value={availability} onChange={setAvailability} />}
+            <TextField id="proposal-notes" label="Notes for the organisers" value={notes} onChange={setNotes} rows={3} maxLength={MEETUP_PROPOSAL_LIMITS.notes} hint="Equipment you need, timing we should know about, anything else." formatLabel="notes" />
           </FormSection>
         ) : (
           <FormSection id="proposal-extra-heading" title="Anything else" note="Optional, but it helps us plan.">

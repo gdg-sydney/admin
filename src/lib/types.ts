@@ -277,6 +277,10 @@ export interface MeetupProposal {
   bio: string;
   speakingExperience: string;
   notes: string;
+  // Months they could present in ('YYYY-MM', sorted), or any month (src/lib/meetupMonths.ts).
+  // Both empty means they didn't say: proposals from before 2026-12-01 never asked.
+  availableMonths: string[];
+  availableAnyMonth: boolean;
   submittedAt: string; // ISO date string (serialized from Firestore Timestamp)
   status: MeetupProposalStatus;
   reviewerNotes: ReviewerNote[];

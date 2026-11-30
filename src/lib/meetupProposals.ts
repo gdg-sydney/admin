@@ -1,5 +1,6 @@
 import { adminDb } from '@/lib/firebase-admin';
 import { MEETUP_FORMATS } from '@/lib/meetupProposalLabels';
+import { readMeetupAvailability } from '@/lib/meetupMonths';
 import type { MeetupFormat, MeetupProposal, MeetupProposalStatus, ReviewerNote } from '@/lib/types';
 import type { Timestamp } from 'firebase-admin/firestore';
 
@@ -27,6 +28,7 @@ export async function fetchMeetupProposals(): Promise<MeetupProposal[]> {
       bio: proposalData.bio ?? '',
       speakingExperience: proposalData.speakingExperience ?? '',
       notes: proposalData.notes ?? '',
+      ...readMeetupAvailability(proposalData),
       submittedAt: submittedAt ? submittedAt.toDate().toISOString() : new Date().toISOString(),
       status: STATUSES.includes(proposalData.status) ? (proposalData.status as MeetupProposalStatus) : 'pending',
       eventId: typeof proposalData.eventId === 'string' ? proposalData.eventId : '',

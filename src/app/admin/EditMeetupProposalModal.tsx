@@ -7,6 +7,8 @@ import type { MeetupFormat, MeetupProposal } from '@/lib/types';
 import FormattingHelp from '@/components/FormattingHelp';
 import Select from '@/components/Select';
 import AdminModal from './AdminModal';
+import MeetupMonthPicker from '@/components/MeetupMonthPicker';
+import type { MeetupAvailability } from '@/lib/meetupMonths';
 
 // Edits a meetup proposal from /admin/meetups. The same fields a speaker can change from the
 // portal; once accepted, saving updates its talk too (editMeetupProposal). Name and email stay
@@ -54,6 +56,11 @@ export default function EditMeetupProposalModal({ proposal, onClose, onError }: 
     speakingExperience: proposal.speakingExperience,
     notes: proposal.notes,
   });
+  // Sent with every save: the proposal is validated whole, so leaving these out would clear them.
+  const [availability, setAvailability] = useState<MeetupAvailability>({
+    availableMonths: proposal.availableMonths,
+    availableAnyMonth: proposal.availableAnyMonth,
+  });
   const [isPending, startTransition] = useTransition();
   const isAccepted = proposal.status === 'accepted';
 
@@ -64,7 +71,7 @@ export default function EditMeetupProposalModal({ proposal, onClose, onError }: 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
     startTransition(async () => {
-      const result = await updateMeetupProposal(proposal.id, { ...fields });
+      const result = await updateMeetupProposal(proposal.id, { ...fields, ...availability });
       if (result.error) {
         onError(result.error);
         return;
@@ -155,6 +162,7 @@ export default function EditMeetupProposalModal({ proposal, onClose, onError }: 
             {textField('profileUrl', 'LinkedIn or website')}
             {textField('speakingExperience', 'Speaking experience', { rows: 3 })}
             {textField('notes', 'Anything else', { rows: 3 })}
+            {!isAccepted && <MeetupMonthPicker id="edit-meetup-months" value={availability} onChange={setAvailability} tone="admin" />}
           </div>
 
           <div className="flex items-center justify-end gap-2 px-6 py-4 border-t border-white/10">
