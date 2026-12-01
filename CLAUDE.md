@@ -1,14 +1,39 @@
-# DevFest Sydney
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+# GDG Sydney back office (app.gdgsydney.com)
 
 @AGENTS.md
 @EVENT.md
 @BRANDING.md
 @PM.md
 
+`PM.md` is the reference for routes, the data model, flows and env vars; `DESIGN.md` (Admin tables, speaker badge) and `PRODUCT.md` cover design. Read them rather than re-deriving from code.
+
+## Commands
+
+- `npm run dev`: dev server on :3000. **Reads and writes production Firestore**, so never click through admin actions here.
+- `npm run lint` (`eslint .`), `npx tsc --noEmit` to typecheck, `npm run build`.
+- `npm test`: `node --test 'src/**/*.test.ts'`, Node's own runner with native TypeScript (imports use the `.ts` extension). One file: `node --test src/lib/formatting.test.ts`; one case: add `--test-name-pattern "<name>"`. `formatting.test.ts` and the two files it checks are mirrored in the `gdg-sydney` repo: change them in both.
+- Emulated stack for anything that writes (four terminals, see PM.md "Operational notes"): `npm run emulators` (needs Java 21), `npm run mail:emulated`, `npm run seed:emulated`, `npm run dev:emulated` (http://127.0.0.1:3001, built into `.next-emulated`).
+- `next dev` and `next build` share `.next`; check `pgrep -fl next` for stray servers before building.
+- Data scripts in `scripts/*.mjs` take `--dry-run`; read one before running it against production.
+
+## Architecture
+
+- **Three front doors, one Firestore.** The organiser admin (`src/app/admin`, Firebase Auth Google sign-in → `__session` cookie, checked by `verifyAdminSession` in `src/lib/adminSession.ts` plus the `admins` collection), the speaker portal (`src/app/speaker/(portal)`, our own magic link → `portal_session` cookie, `requirePortalSession` in `src/lib/portalAuth.ts`), and unauthenticated routes (`src/app/api/submit-*` form endpoints with CORS for gdgsydney.com, `/api/public/*` read-only projections, and the signed-link confirm pages).
+- **All data access is server-side through the Admin SDK** (`src/lib/firebase-admin.ts`). No client component reads Firestore; mutations are server actions (`src/app/admin/*Actions.ts`, `actions.ts`), each of which calls `verifyAdminSession()` itself (directly or through a shared helper in the same file; a new action must too) and returns `{ error?: string }` for the UI to show in `Alert`.
+- **`src/lib` holds the domain logic**, one module per concern, shared by admin actions, the portal and the API: event helpers (`events.ts`, `eventScope.ts`, `adminEvent.ts` for the DevFest picker cookie), people and profiles (`people.ts`, `volunteerProfiles.ts`), proposal filing and editing (`proposalFiling.ts`, used by both the form endpoints and the portal), signed links (`speakerConfirm.ts`, `volunteerConfirm.ts`, …), and one `*Email.ts` builder per email, whose copy reads the record's event via `eventCopy.ts`. Document shapes live in `src/lib/types.ts`.
+- **Everything is scoped by `eventId`** and filtered/sorted in memory; there are no composite indexes.
+- **Sends are explicit admin actions**, never side effects of a status change, and every one goes through `ConfirmAction.tsx`.
+
 ## Git
 
-- **Never commit directly.** The user handles all git commits.
-- **Prompt to commit** at logical checkpoints — after a milestone is complete, after a significant feature is done, or before starting a risky change.
+- **Commit as you work**, in small logical commits, without waiting to be asked. Work on a branch, never on `main`: pushing `main` deploys, and changes reach it through pull requests.
+- **Match the history's style:** check `git log` first. Messages are one line, sentence case, saying what the change does in plain words.
+- **No AI attribution:** no Co-Authored-By or similar lines in commits or PRs.
+- **Don't push unless asked.** When a change is done, list what changed and the commits made.
 
 ## Session Startup
 
@@ -51,7 +76,7 @@ At the start of every session:
 |------|-----|
 | Email | Resend (`resend` npm package) |
 | Database | Firestore via Firebase Admin SDK (server) / Firebase client SDK (client) |
-| Auth | Firebase Auth with Google sign-in provider |
+| Auth | Firebase Auth with Google sign-in for organisers; the speaker portal uses its own emailed magic link (`src/lib/portalAuth.ts`), not Firebase Auth |
 | Forms | React controlled components + native validation — no form libraries unless complexity demands it |
 | Styling | Tailwind CSS |
 | Fonts | `@font-face` in `globals.css` for Google Sans and Google Sans Mono (local woff2 files in `src/fonts/`) |
